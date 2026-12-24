@@ -1,0 +1,50 @@
+{
+  "title": "Aldermere: Starfall",
+  "subtitle": "An open-world adventure in a living valley",
+  "description": "A star has fallen on Mount CINDER and the valley of Aldermere is waking up wrong: fever in the village, cold water in Shimmer Lake, ember imps on the eastern road. Cross a seamless 3400x2400 open world on foot or horseback — meadows, pinewood, lake marsh, snowy peaks and volcanic wastes — talk to villagers, gather glowberries and silver scales, fight slimes, wolves, fire imps and the Ember Golem, and carry the fallen star home in a five-chapter quest chain. Day/night cycle, weather, wildlife, shops and upgrades, minimap, touch controls, and progress that saves itself in your browser. No downloads, no network — just open it and wander.",
+  "genre": "Open-world action-adventure (top-down)",
+  "players": 1,
+  "entry": "game/index.html",
+  "platforms": ["Modern desktop and mobile browsers"],
+  "controls": {
+    "move": "WASD / arrow keys (touch: drag floating stick)",
+    "sprint": "Hold Shift (touch: >> button)",
+    "attack": "Mouse click / Space / J / F, aims at cursor (touch: sword button, hold to swing)",
+    "interact": "E or Enter — talk, gather, take the shard, mount (touch: star button)",
+    "ride": "R near Bramble the horse",
+    "heal": "1 = glowberry (+18 HP), 2 = potion (+45 HP); touch chips/buttons work too",
+    "pack": "I or Tab",
+    "help": "H",
+    "pause": "P or Esc",
+    "mute": "M"
+  },
+  "features": [
+    "Seamless 3400x2400 world: village, pinewood, lake and marsh, snowy peaks, flower fields, farm, ember wastes and volcano, joined by roads and a bridged river",
+    "Five-chapter quest chain with tracked objectives, a live gold marker, minimap star and compass distance",
+    "Six wandering villagers with dialog and a shop (potions, sword and boot upgrades)",
+    "Wildlife that grazes, hops, swims and flees; enemies from slimes to a slam-attacking golem boss",
+    "Health, stamina, XP levels, coin economy, inventory (berries/potions), rideable horse",
+    "Full day/night cycle with lamp glow and fireflies; clear/cloudy/rain/wind weather with rain audio",
+    "Lava pools, deep water and night wolves as environmental hazards",
+    "Minimap with terrain, villagers, boss and quest target",
+    "Autosave to localStorage with Continue on the title screen",
+    "Touch controls: floating joystick plus attack/interact/heal/sprint buttons",
+    "Pause, help and pack screens; death/respawn and a victory ending with free roam",
+    "Procedural WebAudio music and sound effects; zero network requests, zero external assets"
+  ],
+  "tech": {
+    "engine": "Vanilla JavaScript (ES modules) + Canvas 2D + DOM HUD — no engine, no build step",
+    "performance": "Pre-rendered terrain canvas, spatial-hash colliders, viewport-culled y-sorted drawing, capped particles",
+    "audio": "Procedural WebAudio synthesis (music, rain noise, effects)",
+    "save": "localStorage (aldermere-starfall.save.v1)"
+  },
+  "screenshots": [
+    "screenshots/01-cover.jpg",
+    "screenshots/02-road.jpg",
+    "screenshots/03-lake.jpg",
+    "screenshots/04-shrine.jpg"
+  ],
+  "screenshotStaging": "?shot=cover|village|road|lake|shrine&seed=1 (see shots.json)",
+  "run": "node serve.ts  # then open http://localhost:8080",
+  "license": "MIT"
+}

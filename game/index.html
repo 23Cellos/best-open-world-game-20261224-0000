@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aldermere: Starfall — an open-world adventure</title>
+<meta name="description" content="Cross a living valley of meadows, pinewood, lake and ember wastes. Talk to villagers, complete the Starfall quest chain, fight the Ember Golem and carry the fallen star home. Free, in your browser, no downloads.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232f5d33'/%3E%3Cpath d='M16 4l3.2 8.2L28 13l-6.8 5.6 2.3 8.9L16 22.4l-7.5 5.1 2.3-8.9L4 13l8.8-.8z' fill='%23ffd23e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Aldermere: Starfall open world. Use WASD to walk, mouse to aim, click or Space to swing your sword, E to talk."></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<!-- ===== HUD (in game) ===== -->
+<div id="hud" class="hidden">
+  <div id="player-card" class="card">
+    <div id="portrait">A</div>
+    <div class="bars">
+      <div class="bar-row"><span class="bar-label">HP</span><div class="bar"><div id="hp-fill"></div></div><span id="hp-text" class="bar-num"></span></div>
+      <div class="bar-row"><span class="bar-label">ST</span><div class="bar stamina"><div id="st-fill"></div></div><span id="xp-text" class="bar-num"></span></div>
+      <div class="bar-row small"><span id="level-badge">Lv 1</span><span id="sword-name">Willow Wand</span></div>
+    </div>
+  </div>
+
+  <div id="quest-card" class="card">
+    <div id="quest-kicker">Current quest</div>
+    <div id="quest-title">—</div>
+    <div id="quest-objective">—</div>
+    <div id="quest-dist"></div>
+  </div>
+
+  <div id="map-card" class="card">
+    <canvas id="minimap" width="340" height="240" aria-label="Minimap of Aldermere"></canvas>
+    <div id="map-meta">
+      <span id="clock">☀ Morning</span><span id="weather-label">Clear</span><span id="zone-label">Aldermere Village</span>
+    </div>
+    <div id="map-btns">
+      <button id="btn-sound" type="button" title="Sound (M)">♪</button>
+      <button id="btn-help" type="button" title="Help (H)">?</button>
+      <button id="btn-pause" type="button" title="Pause (P)">❚❚</button>
+    </div>
+  </div>
+
+  <div id="bossbar" class="hidden">
+    <div id="boss-name">EMBER GOLEM</div>
+    <div class="boss-track"><div id="boss-fill"></div></div>
+  </div>
+
+  <div id="inventory-chips" class="card">
+    <span class="chip coin" title="Coins">◉ <b id="chip-coins">0</b></span>
+    <button class="chip berry" id="chip-berry" type="button" title="Eat a glowberry (1)">● Berry ×<b id="chip-berries">0</b></button>
+    <button class="chip potion" id="chip-potion" type="button" title="Drink a potion (2)">⬟ Potion ×<b id="chip-potions">0</b></button>
+    <span class="chip" id="chip-speed" title="Movement">Walk</span>
+  </div>
+
+  <div id="prompt" class="hidden"></div>
+  <div id="toasts"></div>
+</div>
+<div id="damage-flash"></div>
+
+<!-- ===== Dialog ===== -->
+<div id="dialog" class="hidden">
+  <div id="dialog-portrait">E</div>
+  <div id="dialog-main">
+    <div id="dialog-name">Elder Marrow</div>
+    <div id="dialog-text">…</div>
+    <div id="dialog-options"></div>
+    <div id="dialog-hint">E to continue</div>
+  </div>
+</div>
+
+<!-- ===== Touch controls ===== -->
+<div id="touch-ui">
+  <div id="touch-right">
+    <button id="btn-attack" class="touch-btn big" type="button">⚔</button>
+    <button id="btn-interact" class="touch-btn" type="button">✦</button>
+    <button id="btn-heal" class="touch-btn" type="button">+</button>
+    <button id="btn-sprint" class="touch-btn" type="button">»</button>
+  </div>
+</div>
+<div id="joy-base"><div id="joy-knob"></div></div>
+
+<!-- ===== Title screen ===== -->
+<div id="title-screen" class="screen">
+  <div class="title-shade"></div>
+  <div class="title-box">
+    <div class="title-kicker">An open-world adventure in a living valley</div>
+    <h1>Aldermere<span>Starfall</span></h1>
+    <p class="title-sub">A star has fallen on Mount CINDER. Cross meadows, pinewood, lake and ember wastes — talk to villagers, help them, fight what the fall awoke, and carry the shard home.</p>
+    <div class="title-btns">
+      <button id="btn-continue" class="btn primary" type="button">Continue</button>
+      <button id="btn-new" class="btn" type="button">New Journey</button>
+      <button id="btn-title-help" class="btn ghost" type="button">How to Play</button>
+    </div>
+    <div id="title-save-info" class="title-save"></div>
+    <div class="title-controls">WASD walk · Shift sprint · Mouse aim, click / Space attack · E talk &amp; gather · R ride Bramble · 1/2 heal · I pack · P pause</div>
+  </div>
+</div>
+
+<!-- ===== Pause ===== -->
+<div id="pause-screen" class="screen hidden">
+  <div class="panel">
+    <h2>Paused</h2>
+    <p id="pause-stats"></p>
+    <div class="panel-btns">
+      <button id="btn-resume" class="btn primary" type="button">Resume (P)</button>
+      <button id="btn-pause-help" class="btn" type="button">Help (H)</button>
+      <button id="btn-quit-title" class="btn ghost" type="button">Save &amp; Title</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Help ===== -->
+<div id="help-screen" class="screen hidden">
+  <div class="panel wide">
+    <h2>How to Play</h2>
+    <div class="help-grid">
+      <div><b>Move</b></div><div>WASD / Arrows — or drag the left stick on touch</div>
+      <div><b>Sprint</b></div><div>Hold Shift (uses stamina). Roads and your horse are faster.</div>
+      <div><b>Attack</b></div><div>Click, Space or J — aims at the cursor. Costs a little stamina.</div>
+      <div><b>Talk / Gather</b></div><div>E near a person, berry bush or the Star Shard.</div>
+      <div><b>Ride</b></div><div>Stand by Bramble the horse at the stable and press R.</div>
+      <div><b>Heal</b></div><div>1 eats a glowberry, 2 drinks a potion. Bram sells potions &amp; upgrades.</div>
+      <div><b>Pack</b></div><div>I — everything you carry, and your sword &amp; boots.</div>
+      <div><b>World</b></div><div>Days pass into night (lamps glow, wolves bolden). Rain comes and goes. Lava &amp; deep water hurt — walk around.</div>
+    </div>
+    <p class="help-note">Follow the gold marker and your quest tracker. The minimap (top right) marks villagers, your goal and the boss. Progress saves automatically in this browser.</p>
+    <div class="panel-btns"><button id="btn-help-close" class="btn primary" type="button">Back to the valley (H)</button></div>
+  </div>
+</div>
+
+<!-- ===== Inventory ===== -->
+<div id="inventory-screen" class="screen hidden">
+  <div class="panel">
+    <h2>Pack</h2>
+    <div id="inventory-body"></div>
+    <div class="panel-btns"><button id="btn-inventory-close" class="btn primary" type="button">Close (I)</button></div>
+  </div>
+</div>
+
+<!-- ===== Death ===== -->
+<div id="death-screen" class="screen hidden">
+  <div class="panel danger">
+    <h2>The valley swallows you…</h2>
+    <p id="death-text">You wake up by the fountain, lighter by a few coins, but alive.</p>
+    <div class="panel-btns"><button id="btn-respawn" class="btn primary" type="button">Wake at the Fountain</button></div>
+  </div>
+</div>
+
+<!-- ===== Victory ===== -->
+<div id="win-screen" class="screen hidden">
+  <div class="panel gold">
+    <div class="win-star">✦</div>
+    <h2>The Star Returns</h2>
+    <p id="win-text">Aldermere is whole again.</p>
+    <div id="win-stats"></div>
+    <div class="panel-btns">
+      <button id="btn-continue-explore" class="btn primary" type="button">Keep Exploring</button>
+      <button id="btn-win-title" class="btn ghost" type="button">Title</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
